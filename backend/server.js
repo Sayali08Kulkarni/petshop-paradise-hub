@@ -2,8 +2,9 @@ const express = require("express");
 const cors = require("cors");
 const mysql = require("mysql2");
 
+
 const app = express();
-const PORT = 5000;
+const PORT = 5001;
 
 /* ---------- MIDDLEWARE ---------- */
 app.use(cors({
@@ -145,6 +146,71 @@ app.post("/api/admin/orders/:orderId/status", async (req, res) => {
     res.status(500).json({ success: false });
   }
 });
+
+/* ---------- ADMIN: ADD PRODUCT ---------- */
+app.post("/api/admin/add-product", async (req, res) => {
+  try {
+    const {
+      name,
+      category_id,
+      price,
+      stock,
+      description,
+      image,
+      product_type,
+    } = req.body;
+
+    // Validation
+    if (!name || !price || stock == null) {
+      return res.status(400).json({
+        success: false,
+        message: "Name, price and stock are required",
+      });
+    }
+
+    await dbPromise.query(
+      `INSERT INTO products
+      (name, category_id, price, stock, description, image, product_type)
+      VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        name,
+        category_id,
+        price,
+        stock,
+        description,
+        image,
+        product_type,
+      ]
+    );
+
+    res.json({
+      success: true,
+      message: "Product added successfully",
+    });
+
+  } catch (error) {
+    console.error("❌ Add Product Error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to add product",
+    });
+  }
+});
+
+app.get("/api/admin/products", async (req, res) => {
+  try {
+    const [products] = await dbPromise.query(
+      "SELECT * FROM products ORDER BY id DESC"
+    );
+
+    res.json({ success: true, products });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
+});
+
+
 
 /* ---------- 404 ---------- */
 app.use((req, res) => {

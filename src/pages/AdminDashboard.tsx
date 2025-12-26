@@ -9,63 +9,50 @@ interface Order {
 
 const AdminDashboard = () => {
   const [orders, setOrders] = useState<Order[]>([]);
-
-  const fetchOrders = async () => {
-    const res = await fetch("/api/admin/orders");
-    const data = await res.json();
-    console.log("Admin Orders:", data);
-    if (data.success) setOrders(data.orders);
-  };
-
-  const updateStatus = async (orderId: number, status: string) => {
-    await fetch(`/api/admin/orders/${orderId}/status`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
-    fetchOrders();
-  };
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchOrders();
+    fetch("http://localhost:5001/api/admin/orders")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          setOrders(data.orders);
+        }
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("❌ Orders fetch error:", err);
+        setLoading(false);
+      });
   }, []);
+
+  if (loading) {
+    return <p style={{ padding: 20 }}>Loading orders...</p>;
+  }
 
   return (
     <div style={{ padding: 20 }}>
-      <h2>Admin Orders Dashboard</h2>
+      <h2>Admin Orders</h2>
 
       {orders.length === 0 ? (
         <p>No orders found</p>
       ) : (
-        <table border={1} cellPadding={10} width="100%">
+        <table border={1} cellPadding={10} style={{ marginTop: 20 }}>
           <thead>
             <tr>
               <th>ID</th>
               <th>Total</th>
               <th>Status</th>
-              <th>Update</th>
+              <th>Created</th>
             </tr>
           </thead>
-
           <tbody>
-            {orders.map((o) => (
-              <tr key={o.id}>
-                <td>{o.id}</td>
-                <td>₹{o.total_price}</td>
-                <td>{o.status}</td>
-                <td>
-                  <select
-                    value={o.status}
-                    onChange={(e) =>
-                      updateStatus(o.id, e.target.value)
-                    }
-                  >
-                    <option>PLACED</option>
-                    <option>SHIPPED</option>
-                    <option>OUT_FOR_DELIVERY</option>
-                    <option>DELIVERED</option>
-                  </select>
-                </td>
+            {orders.map((order) => (
+              <tr key={order.id}>
+                <td>{order.id}</td>
+                <td>₹{order.total_price}</td>
+                <td>{order.status}</td>
+                <td>{new Date(order.created_at).toLocaleString()}</td>
               </tr>
             ))}
           </tbody>
