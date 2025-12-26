@@ -22,6 +22,8 @@ import OrderTracking from "./pages/OrderTracking";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminAddProduct from "./pages/admin/AdminAddProduct";
 import AdminProducts from "./pages/admin/AdminProducts";
+import AdminOrders from "./pages/admin/AdminOrders";
+
 
 
 
@@ -49,6 +51,8 @@ const App = () => (
               <Route path="/search" element={<SearchPage />} />
               <Route path="/order-tracking/:orderId" element={<OrderTracking />} />
               <Route path="/admin/products" element={<AdminProducts />} />
+              <Route path="/admin" element={<AdminOrders />} />
+
 
 
               {/* ADMIN ROUTES */}

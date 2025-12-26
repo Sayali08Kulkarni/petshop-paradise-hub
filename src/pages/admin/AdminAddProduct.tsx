@@ -1,8 +1,6 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 
 const AdminAddProduct = () => {
-  const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
     category_id: "",
@@ -13,45 +11,74 @@ const AdminAddProduct = () => {
     product_type: "",
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: any) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async () => {
-    const res = await fetch("http://localhost:5001/api/admin/add-product", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...form,
-        category_id: Number(form.category_id),
-        price: Number(form.price),
-        stock: Number(form.stock),
-      }),
-    });
+  const submitProduct = async (e: any) => {
+    e.preventDefault();
+
+    const res = await fetch(
+      "http://localhost:5001/api/admin/add-product",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      }
+    );
 
     const data = await res.json();
 
     if (data.success) {
-      alert("Product added successfully");
-      navigate("/admin/products"); // ✅ AUTO CHECK IN UI
+      alert("✅ Product Added Successfully");
+      setForm({
+        name: "",
+        category_id: "",
+        price: "",
+        stock: "",
+        description: "",
+        image: "",
+        product_type: "",
+      });
     } else {
-      alert("Failed to add product");
+      alert("❌ Failed to add product");
     }
   };
 
   return (
-    <div style={{ maxWidth: 400, margin: "auto", padding: 20 }}>
+    <div style={{ padding: 30 }}>
       <h2>Add Product</h2>
 
-      <input name="name" placeholder="Name" onChange={handleChange} /><br /><br />
-      <input name="category_id" placeholder="Category ID" onChange={handleChange} /><br /><br />
-      <input name="price" placeholder="Price" onChange={handleChange} /><br /><br />
-      <input name="stock" placeholder="Stock" onChange={handleChange} /><br /><br />
-      <input name="description" placeholder="Description" onChange={handleChange} /><br /><br />
-      <input name="image" placeholder="Image URL" onChange={handleChange} /><br /><br />
-      <input name="product_type" placeholder="Product Type" onChange={handleChange} /><br /><br />
+      <form onSubmit={submitProduct} style={{ maxWidth: 400 }}>
+        <input name="name" placeholder="Name" value={form.name} onChange={handleChange} required />
+        <br /><br />
 
-      <button onClick={handleSubmit}>Save Product</button>
+        <input name="category_id" placeholder="Category ID" value={form.category_id} onChange={handleChange} />
+        <br /><br />
+
+        <input name="price" placeholder="Price" value={form.price} onChange={handleChange} required />
+        <br /><br />
+
+        <input name="stock" placeholder="Stock" value={form.stock} onChange={handleChange} required />
+        <br /><br />
+
+        <input name="product_type" placeholder="Product Type" value={form.product_type} onChange={handleChange} />
+        <br /><br />
+
+        <input name="image" placeholder="Image URL" value={form.image} onChange={handleChange} />
+        <br /><br />
+
+        <textarea
+          name="description"
+          placeholder="Description"
+          value={form.description}
+          onChange={handleChange}
+        />
+
+        <br /><br />
+
+        <button type="submit">Add Product</button>
+      </form>
     </div>
   );
 };
